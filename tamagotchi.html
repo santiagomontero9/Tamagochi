@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Tamagotchi</title>
+
+<style>
+body{
+    font-family:'Trebuchet MS',sans-serif;
+    text-align:center;
+    padding:30px;
+    background-image:url("img/fondotama.jpg");
+    background-size:cover;
+    background-position:center;
+    background-attachment:fixed;
+    margin:0;
+}
+
+h1{
+    font-size:50px;
+    color:#ffd700;
+    text-shadow:
+        3px 3px 0 #000,
+        -3px -3px 0 #000,
+        3px -3px 0 #000,
+        -3px 3px 0 #000;
+    margin-bottom:30px;
+}
+
+#contenedor{
+    display:flex;
+    justify-content:center;
+    gap:40px;
+    flex-wrap:wrap;
+}
+
+.mascotaCard{
+    background:rgba(255,255,255,0.95);
+    border-radius:25px;
+    padding:20px;
+    width:330px;
+    box-shadow:0 8px 25px rgba(0,0,0,.4);
+    transition:.3s;
+}
+
+.mascotaCard:hover{
+    transform:translateY(-5px);
+}
+
+.mascotaCard h3{
+    color:#1e3a8a;
+    font-size:28px;
+    margin-bottom:10px;
+}
+
+.zonaMascota{
+    min-height:260px;
+}
+
+.zonaMascota img{
+    width:250px;
+    height:250px;
+    object-fit:contain;
+    transition:.3s;
+}
+
+.zonaMascota img:hover{
+    transform:scale(1.08);
+}
+
+.panel{
+    text-align:left;
+    font-size:20px;
+    color:#111;
+    font-weight:bold;
+}
+
+.panel div{
+    margin:8px 0;
+    padding:10px;
+    border-radius:12px;
+    background:#e0f2fe;
+    border-left:6px solid #0284c7;
+}
+
+#objetos{
+    margin-top:30px;
+    background:rgba(255,255,255,.95);
+    padding:20px;
+    border-radius:25px;
+    box-shadow:0 8px 25px rgba(0,0,0,.4);
+    display:inline-block;
+}
+
+.objeto{
+    width:90px;
+    margin:10px;
+    cursor:grab;
+    transition:.25s;
+}
+
+.objeto:hover{
+    transform:scale(1.15) rotate(5deg);
+}
+
+.objeto:active{
+    cursor:grabbing;
+}
+
+span{
+    color:#dc2626;
+    font-weight:bold;
+}
+</style>
+
+<script>
+
+let mascota1={
+    hambre:50,
+    sueno:50,
+    salud:50,
+    diversion:50
+};
+
+let mascota2={
+    hambre:50,
+    sueno:50,
+    salud:50,
+    diversion:50
+};
+
+window.onload=()=>{
+
+    document.querySelectorAll(".objeto").forEach(obj=>{
+        obj.addEventListener("dragstart",drag);
+    });
+
+    document.querySelectorAll(".zonaMascota").forEach(zona=>{
+        zona.addEventListener("dragover",e=>e.preventDefault());
+        zona.addEventListener("drop",soltar);
+    });
+
+    actualizar();
+};
+
+function drag(e){
+    e.dataTransfer.setData("objeto",e.target.id);
+}
+
+function soltar(e){
+
+    e.preventDefault();
+
+    let objeto=e.dataTransfer.getData("objeto");
+
+    let mascota=
+        e.currentTarget.id==="mascota1"
+        ? mascota1
+        : mascota2;
+
+    if(objeto==="comida"){
+        mascota.hambre+=20;
+    }
+
+    if(objeto==="cama"){
+        mascota.sueno+=20;
+    }
+
+    if(objeto==="medicina"){
+        mascota.salud+=20;
+    }
+
+    if(objeto==="juguete"){
+        mascota.diversion+=20;
+    }
+
+    limitar(mascota);
+    actualizar();
+}
+
+function limitar(m){
+
+    ["hambre","sueno","salud","diversion"].forEach(prop=>{
+
+        if(m[prop]>100){
+            m[prop]=100;
+        }
+
+        if(m[prop]<0){
+            m[prop]=0;
+        }
+
+    });
+}
+
+function imagenMascota(m,tipo){
+
+    if(m.salud<=10 || m.diversion<=10){
+        return tipo===1
+            ? "img/focatriste.png"
+            : "img/pingutriste.png";
+    }
+
+    if(m.sueno<=10){
+        return tipo===1
+            ? "img/focadormida.png"
+            : "img/pinggudormido.png";
+    }
+
+    if(m.hambre<=10){
+        return tipo===1
+            ? "img/focaenojada.png"
+            : "img/pinguenojado.png";
+    }
+
+    if(
+        m.hambre>=80 &&
+        m.sueno>=80 &&
+        m.salud>=80 &&
+        m.diversion>=80
+    ){
+        return tipo===1
+            ? "img/focafeliz.png"
+            : "img/pingunormal.png";
+    }
+
+    return tipo===1
+        ? "img/focanormal.png"
+        : "img/pingunormal.png";
+}
+
+function actualizar(){
+
+    document.getElementById("m1Hambre").textContent=mascota1.hambre+"%";
+    document.getElementById("m1Sueno").textContent=mascota1.sueno+"%";
+    document.getElementById("m1Salud").textContent=mascota1.salud+"%";
+    document.getElementById("m1Diversion").textContent=mascota1.diversion+"%";
+
+    document.getElementById("m2Hambre").textContent=mascota2.hambre+"%";
+    document.getElementById("m2Sueno").textContent=mascota2.sueno+"%";
+    document.getElementById("m2Salud").textContent=mascota2.salud+"%";
+    document.getElementById("m2Diversion").textContent=mascota2.diversion+"%";
+
+    document.getElementById("img1").src=imagenMascota(mascota1,1);
+    document.getElementById("img2").src=imagenMascota(mascota2,2);
+}
+
+setInterval(()=>{
+
+    ["hambre","sueno","salud","diversion"].forEach(prop=>{
+
+        mascota1[prop]--;
+        mascota2[prop]--;
+
+    });
+
+    limitar(mascota1);
+    limitar(mascota2);
+
+    actualizar();
+
+},5000);
+
+</script>
+</head>
+
+<body>
+
+<h1>Tamagotchi Virtual</h1>
+
+<div id="contenedor">
+
+    <div class="mascotaCard">
+
+        <h3>Saluvil</h3>
+
+        <div id="mascota1" class="zonaMascota">
+            <img id="img1" src="img/focanormal.png">
+        </div>
+
+        <div class="panel">
+            <div>🍎 Hambre: <span id="m1Hambre"></span></div>
+            <div>😴 Sueño: <span id="m1Sueno"></span></div>
+            <div>💊 Salud: <span id="m1Salud"></span></div>
+            <div>🎮 Diversión: <span id="m1Diversion"></span></div>
+        </div>
+
+    </div>
+
+    <div class="mascotaCard">
+
+        <h3>Luvisal</h3>
+
+        <div id="mascota2" class="zonaMascota">
+            <img id="img2" src="img/pingunormal.png">
+        </div>
+
+        <div class="panel">
+            <div>🍎 Hambre: <span id="m2Hambre"></span></div>
+            <div>😴 Sueño: <span id="m2Sueno"></span></div>
+            <div>💊 Salud: <span id="m2Salud"></span></div>
+            <div>🎮 Diversión: <span id="m2Diversion"></span></div>
+        </div>
+
+    </div>
+
+</div>
+
+<div id="objetos">
+
+    <img
+        id="comida"
+        class="objeto"
+        src="img/manzanaparaelhambre.png"
+        draggable="true">
+
+    <img
+        id="cama"
+        class="objeto"
+        src="img/dogeparaelsueño.png"
+        draggable="true">
+
+    <img
+        id="medicina"
+        class="objeto"
+        src="img/escudoparasalud.png"
+        draggable="true">
+
+    <img
+        id="juguete"
+        class="objeto"
+        src="img/controlparadiversion.png"
+        draggable="true">
+
+</div>
+
+</body>
+</html>
